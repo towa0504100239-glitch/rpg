@@ -1,0 +1,20 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "RPG",
+      "request": "launch",
+      "mainClass": "rpg.Main",
+      "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "type": "java",
+      "name": "RPG: DB connection check",
+      "request": "launch",
+      "mainClass": "rpg.Main",
+      "args": "--check-db",
+      "envFile": "${workspaceFolder}/.env"
+    }
+  ]
+}
