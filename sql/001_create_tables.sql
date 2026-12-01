@@ -24,14 +24,6 @@ CREATE TABLE items (
     bonus_def INT NOT NULL DEFAULT 0,
     drop_rate DECIMAL(5,2) NOT NULL
 );
-CREATE TABLE player_items (
-    player_id INT,
-    item_id INT,
-    quantity INT NOT NULL DEFAULT 1,
-    PRIMARY KEY (player_id, item_id),
-    FOREIGN KEY (player_id) REFERENCES players(id),
-    FOREIGN KEY (item_id) REFERENCES items(id)
-);
 CREATE TABLE players (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(50) NOT NULL,
@@ -47,6 +39,14 @@ CREATE TABLE players (
     created_at DATETIME NOT NULL,
     updated_at DATETIME NOT NULL,
     FOREIGN KEY (job_id) REFERENCES jobs(id)
+);
+CREATE TABLE player_items (
+    player_id INT,
+    item_id INT,
+    quantity INT NOT NULL DEFAULT 1,
+    PRIMARY KEY (player_id, item_id),
+    FOREIGN KEY (player_id) REFERENCES players(id),
+    FOREIGN KEY (item_id) REFERENCES items(id)
 );
 CREATE TABLE routes (
     id INT AUTO_INCREMENT PRIMARY KEY,
