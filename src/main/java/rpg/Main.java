@@ -1,7 +1,8 @@
 package rpg;
 
-import java.sql.DriverManager;
 import java.sql.SQLException;
+
+import rpg.database.Database;
 
 public class Main {
     public static void main(String[] args) {
@@ -22,7 +23,7 @@ public class Main {
         String password = requiredEnvironmentVariable("DB_PASSWORD");
         String url = "jdbc:mariadb://" + host + ":" + port + "/" + database;
 
-        try (var connection = DriverManager.getConnection(url, user, password)) {
+        try (var connection = new Database(url, user, password).getConnection()) {
             if (!connection.isValid(2)) {
                 throw new SQLException("Connection validation failed");
             }
