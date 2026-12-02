@@ -7,7 +7,13 @@ public class Inventory {
     private final Map<Integer, Integer> items = new HashMap<>();
 
     public void addItem(int itemId) {
-        items.merge(itemId, 1, Integer::sum);
+        addItem(itemId, 1);
+    }
+
+    public void addItem(int itemId, int quantity) {
+        if (quantity > 0) {
+            items.merge(itemId, quantity, Math::addExact);
+        }
     }
 
     public boolean removeItem(int itemId) {
