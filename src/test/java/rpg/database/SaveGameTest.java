@@ -36,16 +36,9 @@ class SaveGameTest {
 
     @BeforeEach
     void createPlayer() throws SQLException {
-        try (var connection = database.getConnection(); var statement = connection.createStatement()) {
-            statement.executeUpdate("""
-                INSERT INTO players (name,job_id,hp,max_hp,atk,def,created_at,updated_at)
-                VALUES ('Test',1,120,120,20,15,NOW(),NOW())
-                """);
-            try (var rows = statement.executeQuery("SELECT LAST_INSERT_ID()")) {
-                rows.next();
-                player = new Player(rows.getInt(1), "Test", new Job(1, "戦士", 120, 20, 15));
-            }
-        }
+        Job job = new Job(1, "戦士", 120, 20, 15);
+        int id = database.createPlayer(new Player(0, "Test", job));
+        player = database.loadPlayer(id);
     }
 
     private List<Route> choices() {
@@ -95,6 +88,11 @@ class SaveGameTest {
         assertEquals(List.of("2:2"), inventory());
         assertEquals(List.of("1:ENEMY:1:-", "2:CHEST:5:2", "3:HEAL:-:-"), routes());
 
+        Player restored = database.loadPlayer(player.getId());
+        assertEquals(player.getHp(), restored.getHp());
+        assertEquals(player.getInventory().getItems(), restored.getInventory().getItems());
+        assertEquals(3, database.loadRoutes(player.getId()).size());
+
         player.advance();
         database.saveGame(player, List.of(new Route(0, player.getId(), 1, EventType.EMPTY, null, null)));
         assertEquals(List.of("1:EMPTY:-:-"), routes());
@@ -108,6 +106,11 @@ class SaveGameTest {
     void invalidRouteRollsBackAllThreeTables() throws SQLException {
         player.getInventory().addItem(1);
         database.saveGame(player, choices());
+        Player restored = database.loadPlayer(player.getId());
+        assertEquals(player.getHp(), restored.getHp());
+        assertEquals(player.getInventory().getItems(), restored.getInventory().getItems());
+        assertEquals(3, database.loadRoutes(player.getId()).size());
+
         player.advance();
         player.getInventory().removeItem(1);
 
