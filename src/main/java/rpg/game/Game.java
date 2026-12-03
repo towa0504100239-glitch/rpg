@@ -21,12 +21,14 @@ public class Game {
     private final Dungeon dungeon;
     private final List<Item> items;
     private Player player;
+    private final int bossId;
 
     public Game(Database database, Scanner scanner, Random random) throws SQLException {
         this.database = database;
         this.scanner = scanner;
         this.random = random;
         items = database.getItems();
+        bossId = database.getMonsterIds(MonsterType.BOSS).getFirst();
         dungeon = new Dungeon(random, items, database.getMonsterIds(MonsterType.NORMAL),
             database.getMonsterIds(MonsterType.MIMIC).getFirst());
     }
@@ -111,7 +113,17 @@ public class Game {
     private void gameLoop() throws SQLException {
         while (player.getStatus() == PlayerStatus.PLAYING) {
             if (dungeon.isBossReached(player)) {
-                return;
+                System.out.println("最終ボスが現れました！");
+                BattleResult result = startBattle(bossId);
+                if (result == BattleResult.VICTORY) {
+                    player.onMonsterDefeated();
+                    player.clearGame();
+                } else {
+                    player.gameOver();
+                }
+                dungeon.restoreRoutes(List.of());
+                saveGame();
+                break;
             }
             if (dungeon.getRoutes().isEmpty()) {
                 dungeon.generateRoutes(player);
@@ -153,6 +165,12 @@ public class Game {
             }
             saveGame();
         }
+        showResult();
+    }
+
+    private void showResult() {
+        System.out.println(player.getStatus() == PlayerStatus.CLEARED ? "ダンジョンクリア！" : "ゲームオーバー");
+        System.out.printf("%s  到達階 %d  撃破数 %d%n", player.getName(), player.getFloor(), player.getKillCount());
     }
 
     private void showStatus() {
