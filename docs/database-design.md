@@ -134,7 +134,7 @@ erDiagram
 | atk | INT | NOT NULL |
 | def | INT | NOT NULL |
 | floor | INT | DEFAULT 1、現在階層1〜5 |
-| progress | INT | DEFAULT 0、進行度0〜15 |
+| progress | INT | DEFAULT 0、進行度0〜5 |
 | kill_count | INT | DEFAULT 0、リザルト表示用 |
 | status | VARCHAR(20) | DEFAULT 'PLAYING' |
 | created_at | DATETIME | NOT NULL |
@@ -187,6 +187,6 @@ event_typeはENEMY / CHEST / HEAL / TRAP / EMPTY。
 
 ### ボス戦のセーブ・再開
 
-- 5階・進行度15への到達時は、ボス戦開始前に `floor = 5`、`progress = 15`、`status = PLAYING` でプレイヤー情報と所持アイテムを保存する。同じトランザクションで既存の分岐を削除し、新規分岐は登録しない。
+- 5階・進行度5への到達時は、ボス戦開始前に `floor = 5`、`progress = 5`、`status = PLAYING` でプレイヤー情報と所持アイテムを保存する。同じトランザクションで既存の分岐を削除し、新規分岐は登録しない。
 - この状態をロードした場合、Javaは保存済みの階層・進行度・状態からボス戦開始を判定する。ボスは5階の補正を適用し、毎回HP全回復で開始する。
 - 戦闘途中の状態は保存しない。勝利時は `CLEARED`、敗北時は `GAME_OVER` として保存する。

@@ -77,7 +77,7 @@ class DungeonTest {
     void distinguishesFloorEndFromFinalBoss() {
         Dungeon dungeon = dungeon();
         for (int floor = 1; floor <= 5; floor++) {
-            for (int progress = 0; progress < 15; progress++) {
+            for (int progress = 0; progress < 5; progress++) {
                 assertFalse(dungeon.isFloorCompleted(player));
                 assertFalse(dungeon.isBossReached(player));
                 player.advance();

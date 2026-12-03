@@ -52,7 +52,7 @@ class GameExplorationTest {
     void explorationUpdatesHpAndProgress() throws Exception {
         assertEquals(120, play(save(110, 0, EventType.HEAL, null, null), "1\n").getHp());
         assertEquals(48, play(save(60, 0, EventType.TRAP, null, null), "1\n").getHp());
-        var next = play(save(40, 14, EventType.EMPTY, null, null), "1\n");
+        var next = play(save(40, 4, EventType.EMPTY, null, null), "1\n");
         assertEquals(2, next.getFloor());
         assertEquals(0, next.getProgress());
         assertEquals(140, next.getHp());

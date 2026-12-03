@@ -24,7 +24,7 @@ class GameBossTest {
             container.start();
             var db = new Database(container.getJdbcUrl(), container.getUsername(), container.getPassword());
             var job = db.getJobs().getFirst();
-            var strong = new Player(0, "Test", job, 120, 120, 500, 15, 5, 14, 0,
+            var strong = new Player(0, "Test", job, 120, 120, 500, 15, 5, 4, 0,
                 PlayerStatus.PLAYING, new Inventory());
             int id = db.createPlayer(strong, List.of(new Route(0, 0, 1, EventType.EMPTY, null, null)));
             try (var scanner = new Scanner("2\n" + id + "\n1\n")) {
@@ -33,7 +33,7 @@ class GameBossTest {
             }
             var checkpoint = db.loadPlayer(id);
             assertEquals(PlayerStatus.PLAYING, checkpoint.getStatus());
-            assertEquals(15, checkpoint.getProgress());
+            assertEquals(5, checkpoint.getProgress());
             assertTrue(db.loadRoutes(id).isEmpty());
             try (var scanner = new Scanner("2\n" + id + "\n3\n1\n0\n")) {
                 new Game(db, scanner, new Random(1)).start();
@@ -41,7 +41,7 @@ class GameBossTest {
             assertEquals(PlayerStatus.CLEARED, db.loadPlayer(id).getStatus());
             assertEquals(1, db.loadPlayer(id).getKillCount());
 
-            var weak = new Player(0, "Test", job, 1, 120, 10, 0, 5, 15, 0,
+            var weak = new Player(0, "Test", job, 1, 120, 10, 0, 5, 5, 0,
                 PlayerStatus.PLAYING, new Inventory());
             int second = db.createPlayer(weak);
             try (var scanner = new Scanner("2\n" + second + "\n1\n0\n")) {

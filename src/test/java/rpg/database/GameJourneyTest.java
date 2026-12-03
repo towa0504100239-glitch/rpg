@@ -55,12 +55,12 @@ class GameJourneyTest {
             assertEquals(3, second.getInventory().getQuantity(1));
 
             String explore = "2\n" + first.getId() + "\n2\n4\n6\n"
-                + "1\n4\n6\n".repeat(73) + "1\n1\n0\n";
+                + "1\n4\n6\n".repeat(23) + "1\n1\n1\n0\n";
             run(db, random, explore);
             var cleared = db.loadPlayer(first.getId());
             assertEquals(PlayerStatus.CLEARED, cleared.getStatus());
             assertEquals(5, cleared.getFloor());
-            assertEquals(15, cleared.getProgress());
+            assertEquals(5, cleared.getProgress());
             assertEquals(1, cleared.getKillCount());
             assertTrue(db.loadRoutes(first.getId()).isEmpty());
             assertEquals(PlayerStatus.PLAYING, db.loadPlayer(second.getId()).getStatus());
@@ -74,7 +74,7 @@ class GameJourneyTest {
             container.start();
             Database db = new Database(container.getJdbcUrl(), container.getUsername(), container.getPassword());
             var player = new Player(0, "再開", db.getJobs().getFirst(), 150, 150, 225, 40,
-                5, 15, 0, PlayerStatus.PLAYING, new Inventory());
+                5, 5, 0, PlayerStatus.PLAYING, new Inventory());
             int id = db.createPlayer(player, List.of());
             String resume = "2\n" + id + "\n";
             for (int attempt = 0; attempt < 2; attempt++) {
@@ -87,6 +87,23 @@ class GameJourneyTest {
             }
             run(db, new Random(1), resume + "1\n1\n0\n");
             assertEquals(PlayerStatus.CLEARED, db.loadPlayer(id).getStatus());
+        }
+    }
+
+    @Test
+    void resumesAnOlderSavePastTheNewFloorLimit() throws Exception {
+        try (var container = TestDatabase.newContainer()) {
+            container.start();
+            Database db = new Database(container.getJdbcUrl(), container.getUsername(), container.getPassword());
+            var player = new Player(0, "再開", db.getJobs().getFirst(), 80, 120, 20, 15,
+                2, 11, 0, PlayerStatus.PLAYING, new Inventory());
+            int id = db.createPlayer(player, List.of());
+            run(db, new Random(1), "2\n" + id + "\n0\n0\n");
+            var resumed = db.loadPlayer(id);
+            assertEquals(3, resumed.getFloor());
+            assertEquals(0, resumed.getProgress());
+            assertEquals(140, resumed.getHp());
+            assertEquals(3, db.loadRoutes(id).size());
         }
     }
 

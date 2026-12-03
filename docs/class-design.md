@@ -242,7 +242,7 @@ CHESTかつmonsterIdがnullでない場合はミミックと判定する。イ�
 | 修飾子 | 属性 | 型 | 初期値・備考 |
 | --- | --- | --- | --- |
 | `private static final` | `MAX_FLOOR` | `int` | `5` |
-| `private static final` | `MAX_PROGRESS` | `int` | `15` |
+| `private static final` | `MAX_PROGRESS` | `int` | `5` |
 | `private static final` | `ROUTE_COUNT` | `int` | `3` |
 | `private final` | `random` | `Random` | — |
 | `private` | `routes` | `List<Route>` | — |
@@ -253,7 +253,7 @@ CHESTかつmonsterIdがnullでない場合はミミックと判定する。イ�
 | `public` | `getRoute(int direction)` | `Route` | — |
 | `public` | `getRoutes()` | `List<Route>` | — |
 | `public` | `isFloorCompleted(Player player)` | `boolean` | — |
-| `public` | `isBossReached(Player player)` | `boolean` | 5階・進行度15への到達を判定 |
+| `public` | `isBossReached(Player player)` | `boolean` | 5階・進行度5への到達を判定 |
 | `public` | `restoreRoutes(List<Route> routes)` | `void` | — |
 | `private` | `drawEvent()` | `EventType` | — |
 | `private` | `drawItem()` | `Item` | — |
@@ -315,7 +315,7 @@ DAOは分離せずDatabaseに集約する。saveGameはplayers、player_items、
 
 - `executeEvent(Route route)` は `HEAL` の回復量を最大HPの30%とし、小数点以下を切り捨てた値で `Player` が継承する `heal(int amount)` を呼ぶ。回復後のHPは `Character` が最大HP以下に制限する。
 - `Dungeon.isBossReached(Player player)` が到達を示したら、既存の分岐を削除するために空の分岐リストで自動保存し、`PLAYING` のままボス戦を開始する。新規分岐は生成しない。
-- `loadGame()` で `PLAYING` の5階・進行度15を読み込んだ場合はボス戦を開始する。到達時も再開時も、`BOSS` のドラゴンを5階の補正と満タンのHPで生成する。
+- `loadGame()` で `PLAYING` の5階・進行度5を読み込んだ場合はボス戦を開始する。到達時も再開時も、`BOSS` のドラゴンを5階の補正と満タンのHPで生成する。
 - ボス戦の途中は保存しない。戦闘結果が `VICTORY` なら `clearGame()` で `CLEARED`、`DEFEAT` なら `gameOver()` で `GAME_OVER` にして保存する。
 
 | 修飾子 | 属性 | 型 | 初期値・備考 |
