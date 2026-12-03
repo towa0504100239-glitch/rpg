@@ -88,12 +88,31 @@ public class Database {
     }
 
     public int createPlayer(Player player) throws SQLException {
+        return createPlayer(player, List.of());
+    }
+
+    public int createPlayer(Player player, List<Route> initialRoutes) throws SQLException {
+        try (var connection = getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                int id = insertPlayer(connection, player);
+                replaceInventory(connection, id, player.getInventory());
+                replaceRoutes(connection, id, initialRoutes);
+                connection.commit();
+                return id;
+            } catch (SQLException | RuntimeException failure) {
+                rollback(connection, failure);
+                throw failure;
+            }
+        }
+    }
+
+    private int insertPlayer(Connection connection, Player player) throws SQLException {
         String sql = """
             INSERT INTO players (name,job_id,hp,max_hp,atk,def,floor,progress,kill_count,status,created_at,updated_at)
             VALUES (?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
             """;
-        try (var connection = getConnection();
-            var insert = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (var insert = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             insert.setString(1, player.getName());
             insert.setInt(2, player.getJob().getId());
             insert.setInt(3, player.getHp());
@@ -209,17 +228,21 @@ public class Database {
             connection.setAutoCommit(false);
             try {
                 updatePlayer(connection, player);
-                replaceInventory(connection, player);
+                replaceInventory(connection, player.getId(), player.getInventory());
                 replaceRoutes(connection, player.getId(), routes);
                 connection.commit();
             } catch (SQLException | RuntimeException failure) {
-                try {
-                    connection.rollback();
-                } catch (SQLException rollbackFailure) {
-                    failure.addSuppressed(rollbackFailure);
-                }
+                rollback(connection, failure);
                 throw failure;
             }
+        }
+    }
+
+    private void rollback(Connection connection, Exception failure) {
+        try {
+            connection.rollback();
+        } catch (SQLException rollbackFailure) {
+            failure.addSuppressed(rollbackFailure);
         }
     }
 
@@ -251,13 +274,13 @@ public class Database {
         }
     }
 
-    private void replaceInventory(Connection connection, Player player) throws SQLException {
+    private void replaceInventory(Connection connection, int playerId, Inventory inventory) throws SQLException {
         try (var clear = connection.prepareStatement("DELETE FROM player_items WHERE player_id=?");
             var add = connection.prepareStatement("INSERT INTO player_items (player_id,item_id,quantity) VALUES (?,?,?)")) {
-            clear.setInt(1, player.getId());
+            clear.setInt(1, playerId);
             clear.executeUpdate();
-            for (var entry : player.getInventory().getItems().entrySet()) {
-                add.setInt(1, player.getId());
+            for (var entry : inventory.getItems().entrySet()) {
+                add.setInt(1, playerId);
                 add.setInt(2, entry.getKey());
                 add.setInt(3, entry.getValue());
                 add.addBatch();
