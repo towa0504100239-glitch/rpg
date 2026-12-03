@@ -11,8 +11,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 
 import rpg.enums.EventType;
+import rpg.enums.MonsterType;
+import rpg.enums.Rarity;
 import rpg.enums.PlayerStatus;
 import rpg.model.Inventory;
+import rpg.model.Item;
+import rpg.model.Monster;
 import rpg.model.Job;
 import rpg.model.Player;
 import rpg.model.Route;
@@ -26,6 +30,61 @@ public class Database {
         this.url = url;
         this.user = user;
         this.password = password;
+    }
+
+    public List<Job> getJobs() throws SQLException {
+        List<Job> jobs = new ArrayList<>();
+        try (var connection = getConnection();
+            var query = connection.prepareStatement("SELECT id,name,base_hp,base_atk,base_def FROM jobs ORDER BY id");
+            var rows = query.executeQuery()) {
+            while (rows.next()) {
+                jobs.add(new Job(rows.getInt("id"), rows.getString("name"), rows.getInt("base_hp"),
+                    rows.getInt("base_atk"), rows.getInt("base_def")));
+            }
+        }
+        return jobs;
+    }
+
+    public List<Item> getItems() throws SQLException {
+        List<Item> items = new ArrayList<>();
+        try (var connection = getConnection();
+            var query = connection.prepareStatement("SELECT * FROM items ORDER BY id");
+            var rows = query.executeQuery()) {
+            while (rows.next()) {
+                items.add(new Item(rows.getInt("id"), rows.getString("name"), Rarity.valueOf(rows.getString("rarity")),
+                    rows.getInt("heal_hp"), rows.getInt("bonus_hp"), rows.getInt("bonus_atk"),
+                    rows.getInt("bonus_def"), rows.getDouble("drop_rate")));
+            }
+        }
+        return items;
+    }
+
+    public Monster getMonster(int id, int floor) throws SQLException {
+        try (var connection = getConnection();
+            var query = connection.prepareStatement("SELECT * FROM monsters WHERE id=?")) {
+            query.setInt(1, id);
+            try (var rows = query.executeQuery()) {
+                if (!rows.next()) {
+                    throw new SQLException("Monster does not exist: " + id);
+                }
+                return new Monster(id, rows.getString("name"), rows.getInt("base_hp"), rows.getInt("base_atk"),
+                    rows.getInt("base_def"), MonsterType.valueOf(rows.getString("type")), floor);
+            }
+        }
+    }
+
+    public List<Integer> getMonsterIds(MonsterType type) throws SQLException {
+        List<Integer> ids = new ArrayList<>();
+        try (var connection = getConnection();
+            var query = connection.prepareStatement("SELECT id FROM monsters WHERE type=? ORDER BY id")) {
+            query.setString(1, type.name());
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    ids.add(rows.getInt("id"));
+                }
+            }
+        }
+        return ids;
     }
 
     public int createPlayer(Player player) throws SQLException {
