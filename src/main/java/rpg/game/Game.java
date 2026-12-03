@@ -6,11 +6,13 @@ import java.util.Random;
 import java.util.Scanner;
 
 import rpg.database.Database;
+import rpg.enums.BattleResult;
 import rpg.enums.MonsterType;
 import rpg.enums.PlayerStatus;
 import rpg.model.Item;
 import rpg.model.Job;
 import rpg.model.Player;
+import rpg.model.Route;
 
 public class Game {
     private final Database database;
@@ -35,11 +37,15 @@ public class Game {
             if (!scanner.hasNextLine()) {
                 return;
             }
+            player = null;
             switch (scanner.nextLine().trim()) {
                 case "1" -> createNewGame();
                 case "2" -> loadGame();
                 case "0" -> { return; }
                 default -> System.out.println("メニューから選んでください。");
+            }
+            if (player != null) {
+                gameLoop();
             }
         }
     }
@@ -100,5 +106,131 @@ public class Game {
             }
         }
         System.out.println("指定されたセーブは再開できません。");
+    }
+
+    private void gameLoop() throws SQLException {
+        while (player.getStatus() == PlayerStatus.PLAYING) {
+            if (dungeon.isBossReached(player)) {
+                return;
+            }
+            if (dungeon.getRoutes().isEmpty()) {
+                dungeon.generateRoutes(player);
+                saveGame();
+            }
+            showStatus();
+            showRoutes();
+            System.out.println("1 左  2 中央  3 右  4 所持品  0 メニューへ");
+            if (!scanner.hasNextLine()) {
+                return;
+            }
+            String choice = scanner.nextLine().trim();
+            if ("0".equals(choice)) {
+                return;
+            }
+            if ("4".equals(choice)) {
+                showInventory();
+                useItem();
+                continue;
+            }
+            if (!List.of("1", "2", "3").contains(choice)) {
+                System.out.println("表示された番号を選んでください。");
+                continue;
+            }
+            boolean completed = executeEvent(dungeon.getRoute(Integer.parseInt(choice)));
+            if (!player.isAlive()) {
+                player.gameOver();
+                dungeon.restoreRoutes(List.of());
+            } else if (completed) {
+                player.advance();
+                if (dungeon.isBossReached(player)) {
+                    dungeon.restoreRoutes(List.of());
+                } else {
+                    if (dungeon.isFloorCompleted(player)) {
+                        player.nextFloor();
+                    }
+                    dungeon.generateRoutes(player);
+                }
+            }
+            saveGame();
+        }
+    }
+
+    private void showStatus() {
+        System.out.printf("%s  %d階 %d/15  HP %d/%d  攻撃 %d  防御 %d%n", player.getName(),
+            player.getFloor(), player.getProgress(), player.getHp(), player.getMaxHp(), player.getAtk(), player.getDef());
+    }
+
+    private void showRoutes() {
+        String[] directions = {"左", "中央", "右"};
+        for (Route route : dungeon.getRoutes()) {
+            if (route.getItemId() != null && itemById(route.getItemId()).hasHint()) {
+                System.out.printf("%sの道で何かが光っています。%n", directions[route.getDirection() - 1]);
+            }
+        }
+    }
+
+    private Item itemById(int id) {
+        return items.stream().filter(item -> item.getId() == id).findFirst().orElseThrow();
+    }
+
+    private boolean executeEvent(Route route) throws SQLException {
+        if (route.getMonsterId() != null) {
+            BattleResult result = startBattle(route.getMonsterId());
+            if (result != BattleResult.VICTORY) {
+                if (result == BattleResult.ESCAPED) {
+                    System.out.println("逃走しました。同じ分岐に戻ります。");
+                }
+                return false;
+            }
+            player.onMonsterDefeated();
+        }
+        switch (route.getEventType()) {
+            case CHEST -> {
+                Item item = itemById(route.getItemId());
+                player.getInventory().addItem(item.getId());
+                System.out.println(item.getName() + "を獲得しました。");
+            }
+            case HEAL -> {
+                player.heal((int) ((long) player.getMaxHp() * 30 / 100));
+                System.out.println("HPが回復しました。");
+            }
+            case TRAP -> {
+                player.takeDamage(player.getMaxHp() / 10);
+                System.out.println("トラップでダメージを受けました。");
+            }
+            case EMPTY -> System.out.println("何もない道を進みました。");
+            case ENEMY -> System.out.println("敵を倒しました。");
+        }
+        return true;
+    }
+
+    private BattleResult startBattle(int monsterId) throws SQLException {
+        return new Battle(player, database.getMonster(monsterId, player.getFloor()), random, scanner, items).start();
+    }
+
+    private void showInventory() {
+        for (Item item : items) {
+            int quantity = player.getInventory().getQuantity(item.getId());
+            if (quantity > 0) {
+                System.out.printf("%d %s ×%d%n", item.getId(), item.getName(), quantity);
+            }
+        }
+    }
+
+    private void useItem() throws SQLException {
+        System.out.println("使うアイテムの番号（0で戻る）");
+        String selected = scanner.nextLine().trim();
+        for (Item item : items) {
+            if (Integer.toString(item.getId()).equals(selected) && player.getInventory().removeItem(item.getId())) {
+                item.applyEffect(player);
+                saveGame();
+                System.out.println(item.getName() + "を使いました。");
+                return;
+            }
+        }
+    }
+
+    private void saveGame() throws SQLException {
+        database.saveGame(player, dungeon.getRoutes());
     }
 }
