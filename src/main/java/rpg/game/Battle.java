@@ -101,7 +101,7 @@ public class Battle {
             return false;
         }
         for (Item item : owned) {
-            System.out.printf("%d %s ×%d%n", item.getId(), item.getName(), player.getInventory().getQuantity(item.getId()));
+            InventoryDisplay.showItem(item, player.getInventory().getQuantity(item.getId()));
         }
         System.out.println("使うアイテムの番号（0で戻る）");
         String selected = scanner.nextLine().trim();
