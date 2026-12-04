@@ -11,7 +11,7 @@ import rpg.model.Route;
 
 public class Dungeon {
     private static final int MAX_FLOOR = 5;
-    private static final int MAX_PROGRESS = 15;
+    private static final int MAX_PROGRESS = 5;
     private static final int ROUTE_COUNT = 3;
 
     private final Random random;

@@ -100,7 +100,13 @@ public class Game {
             if (Integer.toString(save.getId()).equals(selected)) {
                 player = database.loadPlayer(save.getId());
                 if (player.getStatus() == PlayerStatus.PLAYING) {
-                    dungeon.restoreRoutes(database.loadRoutes(player.getId()));
+                    if (dungeon.isFloorCompleted(player) && !dungeon.isBossReached(player)) {
+                        // Older saves can already exceed the new room limit.
+                        player.nextFloor();
+                        dungeon.restoreRoutes(List.of());
+                    } else {
+                        dungeon.restoreRoutes(database.loadRoutes(player.getId()));
+                    }
                 } else {
                     player = null;
                 }
@@ -174,7 +180,7 @@ public class Game {
     }
 
     private void showStatus() {
-        System.out.printf("%s  %d階 %d/15  HP %d/%d  攻撃 %d  防御 %d%n", player.getName(),
+        System.out.printf("%s  %d階 %d/5  HP %d/%d  攻撃 %d  防御 %d%n", player.getName(),
             player.getFloor(), player.getProgress(), player.getHp(), player.getMaxHp(), player.getAtk(), player.getDef());
     }
 
@@ -240,9 +246,9 @@ public class Game {
         String selected = scanner.nextLine().trim();
         for (Item item : items) {
             if (Integer.toString(item.getId()).equals(selected) && player.getInventory().removeItem(item.getId())) {
-                item.applyEffect(player);
+                ItemUseResult result = ItemUseResult.apply(item, player);
                 saveGame();
-                System.out.println(item.getName() + "を使いました。");
+                result.show(item);
                 return;
             }
         }
