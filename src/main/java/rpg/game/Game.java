@@ -236,7 +236,7 @@ public class Game {
         for (Item item : items) {
             int quantity = player.getInventory().getQuantity(item.getId());
             if (quantity > 0) {
-                System.out.printf("%d %s ×%d%n", item.getId(), item.getName(), quantity);
+                InventoryDisplay.showItem(item, quantity);
             }
         }
     }
