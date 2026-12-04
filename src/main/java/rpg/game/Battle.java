@@ -117,8 +117,8 @@ public class Battle {
         if (!player.getInventory().removeItem(item.getId())) {
             return false;
         }
-        item.applyEffect(player);
-        System.out.printf("%sを使いました。%n", item.getName());
+        ItemUseResult result = ItemUseResult.apply(item, player);
+        result.show(item);
         return true;
     }
 }

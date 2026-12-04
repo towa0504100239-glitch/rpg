@@ -246,9 +246,9 @@ public class Game {
         String selected = scanner.nextLine().trim();
         for (Item item : items) {
             if (Integer.toString(item.getId()).equals(selected) && player.getInventory().removeItem(item.getId())) {
-                item.applyEffect(player);
+                ItemUseResult result = ItemUseResult.apply(item, player);
                 saveGame();
-                System.out.println(item.getName() + "を使いました。");
+                result.show(item);
                 return;
             }
         }
