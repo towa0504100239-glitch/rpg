@@ -43,7 +43,7 @@ class GameExplorationTest {
     }
 
     private Player play(int id, String commands) throws Exception {
-        try (var input = new Scanner("2\n" + id + "\n" + commands + "0\n0\n")) {
+        try (var input = new Scanner("2\n" + TestDatabase.slotOf(db, id) + "\n" + commands + "0\n0\n")) {
             new Game(db, input, new Random(1)).start();
         }
         return db.loadPlayer(id);
