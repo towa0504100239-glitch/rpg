@@ -91,14 +91,16 @@ public class Game {
             System.out.println("再開できるセーブがありません。");
             return;
         }
-        for (Player save : saves) {
-            System.out.printf("%d %s %d階%n", save.getId(), save.getName(), save.getFloor());
+        // Slots are numbered from 1 in creation order, independent of player ids.
+        for (int slot = 1; slot <= saves.size(); slot++) {
+            Player save = saves.get(slot - 1);
+            System.out.printf("%d %s %d階%n", slot, save.getName(), save.getFloor());
         }
         System.out.println("セーブの番号を入力してください。");
         String selected = scanner.nextLine().trim();
-        for (Player save : saves) {
-            if (Integer.toString(save.getId()).equals(selected)) {
-                player = database.loadPlayer(save.getId());
+        for (int slot = 1; slot <= saves.size(); slot++) {
+            if (Integer.toString(slot).equals(selected)) {
+                player = database.loadPlayer(saves.get(slot - 1).getId());
                 if (player.getStatus() == PlayerStatus.PLAYING) {
                     if (dungeon.isFloorCompleted(player) && !dungeon.isBossReached(player)) {
                         // Older saves can already exceed the new room limit.

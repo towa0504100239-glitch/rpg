@@ -54,7 +54,7 @@ class GameJourneyTest {
             var second = db.getPlayers().getLast();
             assertEquals(3, second.getInventory().getQuantity(1));
 
-            String explore = "2\n" + first.getId() + "\n2\n4\n6\n"
+            String explore = "2\n" + TestDatabase.slotOf(db, first.getId()) + "\n2\n4\n6\n"
                 + "1\n4\n6\n".repeat(23) + "1\n1\n1\n0\n";
             run(db, random, explore);
             TestDatabase.assertSaveDeleted(db, first.getId());
@@ -71,7 +71,7 @@ class GameJourneyTest {
             var player = new Player(0, "再開", db.getJobs().getFirst(), 150, 150, 225, 40,
                 5, 5, 0, PlayerStatus.PLAYING, new Inventory());
             int id = db.createPlayer(player, List.of());
-            String resume = "2\n" + id + "\n";
+            String resume = "2\n" + TestDatabase.slotOf(db, id) + "\n";
             for (int attempt = 0; attempt < 2; attempt++) {
                 assertThrows(NoSuchElementException.class, () -> run(db, new Random(1), resume + "1\n"));
                 var saved = db.loadPlayer(id);
@@ -93,7 +93,7 @@ class GameJourneyTest {
             var player = new Player(0, "再開", db.getJobs().getFirst(), 80, 120, 20, 15,
                 2, 11, 0, PlayerStatus.PLAYING, new Inventory());
             int id = db.createPlayer(player, List.of());
-            run(db, new Random(1), "2\n" + id + "\n0\n0\n");
+            run(db, new Random(1), "2\n" + TestDatabase.slotOf(db, id) + "\n0\n0\n");
             var resumed = db.loadPlayer(id);
             assertEquals(3, resumed.getFloor());
             assertEquals(0, resumed.getProgress());

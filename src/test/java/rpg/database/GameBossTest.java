@@ -27,7 +27,7 @@ class GameBossTest {
             var strong = new Player(0, "Test", job, 120, 120, 500, 15, 5, 4, 0,
                 PlayerStatus.PLAYING, new Inventory());
             int id = db.createPlayer(strong, List.of(new Route(0, 0, 1, EventType.EMPTY, null, null)));
-            try (var scanner = new Scanner("2\n" + id + "\n1\n")) {
+            try (var scanner = new Scanner("2\n" + TestDatabase.slotOf(db, id) + "\n1\n")) {
                 org.junit.jupiter.api.Assertions.assertThrows(NoSuchElementException.class,
                     () -> new Game(db, scanner, new Random(1)).start());
             }
@@ -35,7 +35,7 @@ class GameBossTest {
             assertEquals(PlayerStatus.PLAYING, checkpoint.getStatus());
             assertEquals(5, checkpoint.getProgress());
             assertTrue(db.loadRoutes(id).isEmpty());
-            try (var scanner = new Scanner("2\n" + id + "\n3\n1\n0\n")) {
+            try (var scanner = new Scanner("2\n" + TestDatabase.slotOf(db, id) + "\n3\n1\n0\n")) {
                 new Game(db, scanner, new Random(1)).start();
             }
             TestDatabase.assertSaveDeleted(db, id);
@@ -43,7 +43,7 @@ class GameBossTest {
             var weak = new Player(0, "Test", job, 1, 120, 10, 0, 5, 5, 0,
                 PlayerStatus.PLAYING, new Inventory());
             int second = db.createPlayer(weak);
-            try (var scanner = new Scanner("2\n" + second + "\n1\n0\n")) {
+            try (var scanner = new Scanner("2\n" + TestDatabase.slotOf(db, second) + "\n1\n0\n")) {
                 new Game(db, scanner, new Random(1)).start();
             }
             TestDatabase.assertSaveDeleted(db, second);

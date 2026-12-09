@@ -8,6 +8,9 @@ import java.sql.SQLException;
 import org.testcontainers.mariadb.MariaDBContainer;
 import org.testcontainers.utility.MountableFile;
 
+import rpg.enums.PlayerStatus;
+import rpg.model.Player;
+
 final class TestDatabase {
     private TestDatabase() {
     }
@@ -20,6 +23,14 @@ final class TestDatabase {
         database.withCopyFileToContainer(MountableFile.forHostPath("sql/002_seed_data.sql"),
             "/docker-entrypoint-initdb.d/002_seed_data.sql");
         return database;
+    }
+
+    /** Returns the 1-based number shown on the load screen for the given resumable save. */
+    static int slotOf(Database db, int playerId) throws SQLException {
+        var resumable = db.getPlayers().stream()
+            .filter(save -> save.getStatus() == PlayerStatus.PLAYING).map(Player::getId).toList();
+        assertTrue(resumable.contains(playerId));
+        return resumable.indexOf(playerId) + 1;
     }
 
     /** Asserts that a finished save was removed together with its items and routes. */
