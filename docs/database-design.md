@@ -140,7 +140,7 @@ erDiagram
 | created_at | DATETIME | NOT NULL |
 | updated_at | DATETIME | NOT NULL |
 
-statusはPLAYING / CLEARED / GAME_OVER。
+statusはPLAYING / CLEARED / GAME_OVER。CLEARED・GAME_OVERになったセーブは削除するため、保存されるのは原則PLAYINGのみ。
 
 ### player_items
 
@@ -182,7 +182,7 @@ event_typeはENEMY / CHEST / HEAL / TRAP / EMPTY。
 - 逃走成功時は分岐を維持する。
 - 探索の再開時は保存済みの分岐を読み込む。
 - 再戦時は敵のHPを全回復する。
-- クリア・ゲームオーバー時は分岐を削除する。
+- クリア・ゲームオーバー時は `routes`、`player_items`、`players` の順に該当セーブを1トランザクションで削除する。
 - 関連更新は1トランザクションにまとめる。
 - 新規セーブ作成時、`players` が5件以上あれば `id` の昇順（作成順）でキューに積み、先頭から取り出して5件未満になるまで削除する。削除は `routes`、`player_items`、`players` の順に行い、新規セーブの登録と同じトランザクションで処理する。登録に失敗した場合は削除も取り消す。
 
@@ -190,4 +190,4 @@ event_typeはENEMY / CHEST / HEAL / TRAP / EMPTY。
 
 - 5階・進行度5への到達時は、ボス戦開始前に `floor = 5`、`progress = 5`、`status = PLAYING` でプレイヤー情報と所持アイテムを保存する。同じトランザクションで既存の分岐を削除し、新規分岐は登録しない。
 - この状態をロードした場合、Javaは保存済みの階層・進行度・状態からボス戦開始を判定する。ボスは5階の補正を適用し、毎回HP全回復で開始する。
-- 戦闘途中の状態は保存しない。勝利時は `CLEARED`、敗北時は `GAME_OVER` として保存する。
+- 戦闘途中の状態は保存しない。勝利時・敗北時はセーブを削除する。

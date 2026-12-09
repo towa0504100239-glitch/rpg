@@ -125,6 +125,20 @@ class SaveLimitTest {
     }
 
     @Test
+    void deletesOnlyTheFinishedSave() throws SQLException {
+        Inventory inventory = new Inventory();
+        inventory.addItem(1, 2);
+        int finished = database.createPlayer(new Player(0, "Done", WARRIOR, 120, 120, 20, 15, 2, 1, 0,
+            PlayerStatus.PLAYING, inventory), List.of(new Route(0, 0, 1, EventType.ENEMY, 1, null)));
+        int other = create("Other");
+
+        database.deleteSave(finished);
+
+        TestDatabase.assertSaveDeleted(database, finished);
+        assertEquals(List.of(other), saveIds());
+    }
+
+    @Test
     void keepsTheOldestSaveWhenCreationFails() throws SQLException {
         List<Integer> ids = createSaves(Database.MAX_SAVES);
         Player invalid = new Player(0, "Invalid", new Job(999, "存在しない", 1, 1, 1));

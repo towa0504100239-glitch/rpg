@@ -289,6 +289,8 @@ DAOは分離せずDatabaseに集約する。saveGameはplayers、player_items、
 
 ボス戦開始前の保存では、空の分岐リストを受け取り、プレイヤー情報・所持アイテムの更新と既存分岐の削除を同じトランザクションで行う。
 
+deleteSaveは、クリア・ゲームオーバー時に指定セーブのroutes、player_items、playersを1トランザクションで削除する。
+
 createPlayerは、セーブIDを作成順に `Queue<Integer>`（`ArrayDeque`）へ積み、件数が `MAX_SAVES`（5）以上の間は先頭から取り出して削除してから登録する。削除と登録は同じトランザクションで処理する。
 
 | 修飾子 | 属性 | 型 | 初期値・備考 |
@@ -311,6 +313,7 @@ createPlayerは、セーブIDを作成順に `Queue<Integer>`（`ArrayDeque`）�
 | 未指定 | `loadInventory(int playerId)` | `Inventory` | — |
 | 未指定 | `loadRoutes(int playerId)` | `List<Route>` | — |
 | 未指定 | `saveGame(Player player, List<Route> routes)` | `void` | — |
+| 未指定 | `deleteSave(int playerId)` | `void` | クリア・ゲームオーバー時に使用 |
 
 ### Game
 
@@ -319,7 +322,7 @@ createPlayerは、セーブIDを作成順に `Queue<Integer>`（`ArrayDeque`）�
 - `executeEvent(Route route)` は `HEAL` の回復量を最大HPの30%とし、小数点以下を切り捨てた値で `Player` が継承する `heal(int amount)` を呼ぶ。回復後のHPは `Character` が最大HP以下に制限する。
 - `Dungeon.isBossReached(Player player)` が到達を示したら、既存の分岐を削除するために空の分岐リストで自動保存し、`PLAYING` のままボス戦を開始する。新規分岐は生成しない。
 - `loadGame()` で `PLAYING` の5階・進行度5を読み込んだ場合はボス戦を開始する。到達時も再開時も、`BOSS` のドラゴンを5階の補正と満タンのHPで生成する。
-- ボス戦の途中は保存しない。戦闘結果が `VICTORY` なら `clearGame()` で `CLEARED`、`DEFEAT` なら `gameOver()` で `GAME_OVER` にして保存する。
+- ボス戦の途中は保存しない。戦闘結果が `VICTORY` なら `clearGame()` で `CLEARED`、`DEFEAT` なら `gameOver()` で `GAME_OVER` にする。`saveGame()` は状態が `PLAYING` 以外のとき保存せず `Database.deleteSave` でセーブを削除する。
 
 | 修飾子 | 属性 | 型 | 初期値・備考 |
 | --- | --- | --- | --- |

@@ -127,6 +127,20 @@ public class Database {
         }
     }
 
+    /** Deletes a save with its items and routes. Used when the game is cleared or over. */
+    public void deleteSave(int playerId) throws SQLException {
+        try (Connection connection = getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                deletePlayer(connection, playerId);
+                connection.commit();
+            } catch (SQLException | RuntimeException failure) {
+                rollback(connection, failure);
+                throw failure;
+            }
+        }
+    }
+
     private void deletePlayer(Connection connection, int playerId) throws SQLException {
         String[] sqls = {
             "DELETE FROM routes WHERE player_id=?",
