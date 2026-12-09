@@ -289,8 +289,11 @@ DAOは分離せずDatabaseに集約する。saveGameはplayers、player_items、
 
 ボス戦開始前の保存では、空の分岐リストを受け取り、プレイヤー情報・所持アイテムの更新と既存分岐の削除を同じトランザクションで行う。
 
+createPlayerは、セーブIDを作成順に `Queue<Integer>`（`ArrayDeque`）へ積み、件数が `MAX_SAVES`（5）以上の間は先頭から取り出して削除してから登録する。削除と登録は同じトランザクションで処理する。
+
 | 修飾子 | 属性 | 型 | 初期値・備考 |
 | --- | --- | --- | --- |
+| `public static final` | `MAX_SAVES` | `int` | 5 |
 | `private final` | `url` | `String` | — |
 | `private final` | `user` | `String` | — |
 | `private final` | `password` | `String` | — |
