@@ -6,9 +6,11 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Queue;
 
 import rpg.enums.EventType;
 import rpg.enums.MonsterType;
@@ -22,6 +24,9 @@ import rpg.model.Player;
 import rpg.model.Route;
 
 public class Database {
+    /** Maximum number of save data. When exceeded, the oldest save is removed first (FIFO). */
+    public static final int MAX_SAVES = 5;
+
     private final String url;
     private final String user;
     private final String password;
@@ -95,6 +100,7 @@ public class Database {
         try (var connection = getConnection()) {
             connection.setAutoCommit(false);
             try {
+                evictOldestSaves(connection);
                 int id = insertPlayer(connection, player);
                 replaceInventory(connection, id, player.getInventory());
                 replaceRoutes(connection, id, initialRoutes);
@@ -103,6 +109,48 @@ public class Database {
             } catch (SQLException | RuntimeException failure) {
                 rollback(connection, failure);
                 throw failure;
+            }
+        }
+    }
+
+    /** Dequeues saves in creation order until a new save fits within {@link #MAX_SAVES}. */
+    private void evictOldestSaves(Connection connection) throws SQLException {
+        Queue<Integer> saves = new ArrayDeque<>();
+        try (var query = connection.prepareStatement("SELECT id FROM players ORDER BY id FOR UPDATE");
+            var rows = query.executeQuery()) {
+            while (rows.next()) {
+                saves.add(rows.getInt("id"));
+            }
+        }
+        while (saves.size() >= MAX_SAVES) {
+            deletePlayer(connection, saves.poll());
+        }
+    }
+
+    /** Deletes a save with its items and routes. Used when the game is cleared or over. */
+    public void deleteSave(int playerId) throws SQLException {
+        try (Connection connection = getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                deletePlayer(connection, playerId);
+                connection.commit();
+            } catch (SQLException | RuntimeException failure) {
+                rollback(connection, failure);
+                throw failure;
+            }
+        }
+    }
+
+    private void deletePlayer(Connection connection, int playerId) throws SQLException {
+        String[] sqls = {
+            "DELETE FROM routes WHERE player_id=?",
+            "DELETE FROM player_items WHERE player_id=?",
+            "DELETE FROM players WHERE id=?",
+        };
+        for (String sql : sqls) {
+            try (var delete = connection.prepareStatement(sql)) {
+                delete.setInt(1, playerId);
+                delete.executeUpdate();
             }
         }
     }

@@ -38,8 +38,7 @@ class GameBossTest {
             try (var scanner = new Scanner("2\n" + id + "\n3\n1\n0\n")) {
                 new Game(db, scanner, new Random(1)).start();
             }
-            assertEquals(PlayerStatus.CLEARED, db.loadPlayer(id).getStatus());
-            assertEquals(1, db.loadPlayer(id).getKillCount());
+            TestDatabase.assertSaveDeleted(db, id);
 
             var weak = new Player(0, "Test", job, 1, 120, 10, 0, 5, 5, 0,
                 PlayerStatus.PLAYING, new Inventory());
@@ -47,8 +46,7 @@ class GameBossTest {
             try (var scanner = new Scanner("2\n" + second + "\n1\n0\n")) {
                 new Game(db, scanner, new Random(1)).start();
             }
-            assertEquals(PlayerStatus.GAME_OVER, db.loadPlayer(second).getStatus());
-            assertTrue(db.loadRoutes(second).isEmpty());
+            TestDatabase.assertSaveDeleted(db, second);
         }
     }
 }

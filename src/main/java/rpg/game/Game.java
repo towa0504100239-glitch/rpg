@@ -255,6 +255,11 @@ public class Game {
     }
 
     private void saveGame() throws SQLException {
+        if (player.getStatus() != PlayerStatus.PLAYING) {
+            // Cleared or game-over data is not kept.
+            database.deleteSave(player.getId());
+            return;
+        }
         database.saveGame(player, dungeon.getRoutes());
     }
 }

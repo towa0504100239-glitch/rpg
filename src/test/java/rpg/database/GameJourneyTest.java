@@ -57,12 +57,7 @@ class GameJourneyTest {
             String explore = "2\n" + first.getId() + "\n2\n4\n6\n"
                 + "1\n4\n6\n".repeat(23) + "1\n1\n1\n0\n";
             run(db, random, explore);
-            var cleared = db.loadPlayer(first.getId());
-            assertEquals(PlayerStatus.CLEARED, cleared.getStatus());
-            assertEquals(5, cleared.getFloor());
-            assertEquals(5, cleared.getProgress());
-            assertEquals(1, cleared.getKillCount());
-            assertTrue(db.loadRoutes(first.getId()).isEmpty());
+            TestDatabase.assertSaveDeleted(db, first.getId());
             assertEquals(PlayerStatus.PLAYING, db.loadPlayer(second.getId()).getStatus());
             assertEquals(0, db.loadPlayer(second.getId()).getProgress());
         }
@@ -86,7 +81,7 @@ class GameJourneyTest {
                 assertTrue(db.loadRoutes(id).isEmpty());
             }
             run(db, new Random(1), resume + "1\n1\n0\n");
-            assertEquals(PlayerStatus.CLEARED, db.loadPlayer(id).getStatus());
+            TestDatabase.assertSaveDeleted(db, id);
         }
     }
 

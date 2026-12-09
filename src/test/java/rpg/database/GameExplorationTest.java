@@ -1,8 +1,9 @@
 package rpg.database;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Random;
 import java.util.Scanner;
@@ -67,9 +68,9 @@ class GameExplorationTest {
         assertEquals(1, mimic.getKillCount());
         assertEquals(1, mimic.getProgress());
         assertEquals(1, mimic.getInventory().getQuantity(3));
-        var dead = play(save(1, 0, EventType.TRAP, null, null), "1\n");
-        assertEquals(PlayerStatus.GAME_OVER, dead.getStatus());
-        assertTrue(db.loadRoutes(dead.getId()).isEmpty());
+        int dead = save(1, 0, EventType.TRAP, null, null);
+        assertThrows(SQLException.class, () -> play(dead, "1\n"));
+        TestDatabase.assertSaveDeleted(db, dead);
     }
 
     @Test
